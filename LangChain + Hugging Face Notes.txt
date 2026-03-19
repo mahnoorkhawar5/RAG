@@ -1,0 +1,134 @@
+LangChain + Hugging Face Notes
+________________________________________
+1️⃣ Hugging Face (HF) Theory Notes
+a) Overview
+•	Hugging Face is a platform & library for NLP and Generative AI.
+•	Provides:
+o	Transformers: Pre-trained models for text, image, and audio
+o	Datasets: Ready-to-use datasets for training/evaluation
+o	Tokenizers: Convert text into model-readable tokens
+________________________________________
+b) Key Components
+1.	Transformers
+o	Models: BERT, GPT-2/3, LLaMA, Mistral, T5, etc.
+o	Use Cases: Text classification, summarization, translation, Q&A
+2.	Tokenizer
+o	Converts text → tokens → numbers → model input
+o	Two main types: WordPiece (BERT), Byte-Pair Encoding (GPT)
+3.	Pipeline API
+o	High-level wrapper for common tasks
+from transformers import pipeline
+summarizer = pipeline("summarization")
+summarizer("Long text here...")
+4.	Datasets & Evaluation
+o	Hugging Face Datasets library → load datasets easily
+o	Metrics: Accuracy, BLEU, ROUGE, F1
+5.	Model Hub
+o	Thousands of pre-trained models → ready to use
+o	Can fine-tune models for specific tasks
+________________________________________
+c) Fine-Tuning / LoRA / PEFT
+•	Full fine-tuning: Train all parameters → resource-heavy
+•	LoRA / PEFT: Train small part of model → lightweight, fast
+•	Common for domain adaptation (FAQ, medical, legal)
+________________________________________
+2️⃣ LangChain Theory Notes
+a) Overview
+•	LangChain is a framework to build applications with LLMs
+•	Handles:
+o	LLM interaction
+o	Prompts & prompt templates
+o	Memory & state
+o	Agents / tool usage
+o	RAG pipelines
+________________________________________
+b) Key Components
+1.	LLMs
+o	Connect LLMs from HF, OpenAI, Mistral, etc.
+o	Example:
+from langchain.chat_models import HuggingFaceChat
+llm = HuggingFaceChat(model_name="Mistral-7B")
+2.	Prompts
+o	PromptTemplate: Parameterized templates for tasks
+o	ChatPromptTemplate: System + User roles
+3.	Chains
+o	Sequence of actions / LLM calls
+o	Types:
+	Simple chain: LLM(input) → output
+	Sequential chain: multiple LLM calls in order
+	RAG chain: retrieve info → generate answer
+4.	Memory
+o	Keeps context between user interactions
+o	Types:
+	Conversation buffer
+	Summary memory
+5.	Agents
+o	LLM + reasoning + tools
+o	Can execute multi-step tasks
+o	Tools: Python functions, APIs, search engines
+6.	Retrieval-Augmented Generation (RAG)
+o	Retrieve relevant info from documents / DB
+o	Generate answer using LLM
+o	Components:
+	Document loader (PDF, CSV, Web)
+	Vector store (FAISS, Chroma)
+	Embeddings (HF / OpenAI)
+	LLM
+________________________________________
+c) LangChain Example (RAG Q&A)
+from langchain.vectorstores import FAISS
+from langchain.embeddings import HuggingFaceEmbeddings
+from langchain.chains import RetrievalQA
+from langchain.chat_models import HuggingFaceChat
+
+# Embeddings
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+
+# Vector DB
+vectorstore = FAISS.load_local("my_faiss_index", embeddings)
+
+# LLM
+llm = HuggingFaceChat(model_name="Mistral-7B")
+
+# RAG Q&A
+qa = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=vectorstore.as_retriever()
+)
+
+qa.run("What is the plot of Midnight Echo?")
+________________________________________
+3️⃣ Hugging Face + LangChain Integration
+•	HF → provides embeddings & LLM models
+•	LangChain → builds pipelines, RAG, agents, memory, prompts
+•	Together: Build retrieval-augmented chatbots, multi-step agents, summarization systems
+________________________________________
+4️⃣ Conceptual Map / Diagram
+      +--------------------+
+      |   User Input       |
+      +--------------------+
+               |
+               v
+      +--------------------+
+      |   LangChain        |  <- Chains / Prompts / Memory
+      +--------------------+
+               |
+       +-------+--------+
+       |                |
+       v                v
++--------------+   +------------------+
+|   Retriever  |   |  LLM Model (HF)  |
+|  (FAISS/DB)  |   |  (Mistral, GPT) |
++--------------+   +------------------+
+       |                |
+       +-------+--------+
+               v
+      +--------------------+
+      |  Generated Answer  |
+      +--------------------+
+Explanation:
+1.	User input → LangChain pipeline
+2.	LangChain calls retriever (for RAG) + LLM (HF model)
+3.	LLM generates answer based on context + retrieval
+4.	Memory can store context for multi-turn conversations
+
